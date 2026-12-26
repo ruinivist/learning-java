@@ -1,43 +1,59 @@
 # Queues and deques
 
-<!-- sr:java-queue-full-insert -->
+<!-- sr:jcf-queue-full-insert -->
 
-For a capacity-restricted queue that is full, ⟦`offer(e)` returns `false`⟧ and ⟦`add(e)` throws `IllegalStateException`⟧.
+When a [capacity-restricted](#scope) [`Queue`](#focus) is [full](#scope):
 
-<!-- sr:java-queue-empty-remove -->
+- ⟦`offer(e)`⟧ returns `false`.
+- ⟦`add(e)`⟧ throws [`IllegalStateException`](#warn).
 
-When a queue is empty, ⟦`poll()` returns `null`⟧ and ⟦`remove()` throws `NoSuchElementException`⟧.
+<!-- sr:jcf-queue-empty-remove -->
 
-<!-- sr:java-queue-empty-inspect -->
+When a [`Queue`](#focus) is [empty](#scope) and you want to [remove](#key) the head:
 
-When a queue is empty, ⟦`peek()` returns `null`⟧ and ⟦`element()` throws `NoSuchElementException`⟧. These methods leave the queue unchanged.
+- ⟦`poll()`⟧ returns `null`.
+- ⟦`remove()`⟧ throws [`NoSuchElementException`](#warn).
 
-<!-- sr:java-deque-end-methods -->
+<!-- sr:jcf-queue-empty-inspect -->
 
-To enqueue at the tail and dequeue from the head of a `Deque` using sentinel-returning operations, use ⟦`offerLast(e)`⟧ and ⟦`pollFirst()`⟧.
+When a [`Queue`](#focus) is [empty](#scope) and you want to [inspect without removing](#key):
 
-<!-- sr:java-deque-stack-end -->
+- ⟦`peek()`⟧ returns `null`.
+- ⟦`element()`⟧ throws [`NoSuchElementException`](#warn).
 
-`Deque.push(e)` adds at the ⟦front⟧, and `Deque.pop()` removes from the ⟦front⟧.
+<!-- sr:jcf-deque-fifo-ends -->
 
-<!-- sr:java-arraydeque-default-implementation -->
+For a [FIFO](#key) [`Deque`](#focus) using [sentinel-returning](#scope) methods, enqueue at the tail with ⟦`offerLast(e)`⟧ and dequeue from the head with ⟦`pollFirst()`⟧.
 
-The resizable-array implementation of `Deque` you can use for FIFO queues or LIFO stacks is ⟦`ArrayDeque`⟧.
+<!-- sr:jcf-deque-stack-ends -->
 
-# Edge cases
+When using a [`Deque`](#focus) as a [LIFO stack](#key), `push(e)` inserts at the ⟦front⟧ and `pop()` removes from the ⟦front⟧.
 
-<!-- sr:java-priorityqueue-head-order -->
+<!-- sr:jcf-queue-implementations -->
 
-Without a comparator, the head of a `PriorityQueue<Integer>` is ⟦the smallest integer currently in the queue⟧.
+Name the [two](#scope) concrete [`Deque`](#focus) implementations and the [queue-only](#scope) heap implementation:
 
-<!-- sr:java-priorityqueue-iteration-order -->
+- `Deque` implementations: ⟦`ArrayDeque`⟧ and ⟦`LinkedList`⟧
+- Queue-only heap: ⟦`PriorityQueue`⟧
+
+<!-- sr:jcf-priorityqueue-order -->
 <details>
-<summary>How can you retrieve a priority queue's contents in priority order while keeping the original?</summary>
+<summary>Without a comparator, what is the head of a [`PriorityQueue<Integer>`](#focus), and how do you drain all elements [in priority order](#key) [without mutating](#scope) the original?</summary>
 
-Make a copy with `new PriorityQueue<>(original)`, then repeatedly poll the copy. Iteration over a priority queue has no guaranteed order.
+The head is the [smallest integer](#key). Copy it with `new PriorityQueue<>(original)` and repeatedly call `poll()` on the copy.
+
+<details>
+<summary>Explanation</summary>
+
+Iterating over a [`PriorityQueue`](#focus) gives [no guaranteed priority order](#warn).
 
 </details>
+</details>
 
-<!-- sr:java-arraydeque-null -->
+<!-- sr:jcf-stack-legacy -->
+<details>
+<summary>Why should you avoid [`java.util.Stack`](#warn) and use [`ArrayDeque`](#focus) instead?</summary>
 
-`ArrayDeque.offer(null)` throws ⟦`NullPointerException`⟧.
+`Stack` extends [`Vector`](#warn) (legacy) and [synchronizes every operation](#warn) internally, adding lock overhead you don't control.
+
+</details>

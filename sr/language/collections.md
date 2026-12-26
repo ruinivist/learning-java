@@ -1,240 +1,238 @@
 # Collections framework
 
-<!-- sr:java-collections-core-hierarchy -->
+<!-- sr:jcf-core-hierarchy -->
 
-The Java Collections Framework has two main branches:
+The Java Collections Framework has [two](#scope) main branches:
 
-- ⟦`Collection<E>`⟧ models groups of elements and extends ⟦`Iterable<E>`⟧. Its main families include ⟦`List`, `Set`, and `Queue`⟧.
-- ⟦`Map<K,V>`⟧ models key–value mappings and has its own interface hierarchy.
+- ⟦`Collection<E>`⟧ models [groups of elements](#key) and extends ⟦`Iterable<E>`⟧. Its [three core families](#scope) are ⟦`List`⟧, ⟦`Set`⟧, and ⟦`Queue`⟧.
+- ⟦`Map<K,V>`⟧ models [key–value mappings](#key) and has its [own hierarchy](#key).
 
-<!-- sr:java-sequenced-collection-interface -->
+<!-- sr:jcf-legacy-replacements -->
 
-Since Java 21, ⟦`SequencedCollection`⟧ models collections with a defined encounter order and provides first/last operations and `reversed()`. It is a direct superinterface of `List`.
-
-<!-- sr:java-iterable-iterator-method -->
-
-To support enhanced `for` on a custom `Iterable<T>`, implement ⟦`Iterator<T> iterator()`⟧.
-
-<!-- sr:java-collections-legacy-replacements -->
-
-Common modern choices for a resizable list, a stack, and a hash map:
+Replace these [three legacy classes](#warn) with their modern equivalents:
 
 - `Vector` → ⟦`ArrayList`⟧
 - `Stack` → ⟦`ArrayDeque`⟧
 - `Hashtable` → ⟦`HashMap`⟧
 
-<!-- sr:java-collection-add-false -->
-<details>
-<summary>What does `add(e)` return when a set already has an equal element?</summary>
+<!-- sr:jcf-iterable-contract -->
 
-`false`. The set already contains the element and its contents stay the same.
+To support [enhanced `for`](#key) on a custom [`Iterable<T>`](#focus), implement:
+
+```java
+⟦Iterator<T> iterator()⟧
+```
+
+<!-- sr:jcf-collection-add-duplicate -->
+<details>
+<summary>What does [`add(e)`](#focus) return when a [`Set`](#scope) [already contains](#scope) an equal element?</summary>
+
+`false`. The set leaves its contents [unchanged](#key).
 
 </details>
 
-<!-- sr:java-collection-add-exceptions -->
+<!-- sr:jcf-collection-add-exceptions -->
 <details>
-<summary>Which exception matches each rejected `add` call: unsupported operation, forbidden null, incompatible type, or invalid element property?</summary>
+<summary>Match the [four](#scope) rejected [`Collection.add`](#focus) cases to their exceptions: unsupported operation, forbidden null, incompatible type, and invalid element property.</summary>
 
-- Unsupported operation → `UnsupportedOperationException`
-- Forbidden null → `NullPointerException`
-- Incompatible type → `ClassCastException`
-- Invalid element property → `IllegalArgumentException`
+- Unsupported operation → [`UnsupportedOperationException`](#warn)
+- Forbidden null → [`NullPointerException`](#warn)
+- Incompatible type → [`ClassCastException`](#warn)
+- Invalid element property → [`IllegalArgumentException`](#warn)
 
 </details>
 
-<!-- sr:java-collection-bulk-set-operations -->
+<!-- sr:jcf-collection-bulk-ops -->
 
-For sets, `a.addAll(b)` computes ⟦the union⟧, `a.removeAll(b)` computes ⟦the difference $a \setminus b$⟧, and `a.retainAll(b)` computes ⟦the intersection⟧, each by mutating `a`.
+For [sets](#scope), each bulk method [mutates `a`](#warn):
 
-<!-- sr:java-collection-bulk-return -->
+- `a.addAll(b)` computes the ⟦union⟧.
+- `a.removeAll(b)` computes the ⟦difference $a \setminus b$⟧.
+- `a.retainAll(b)` computes the ⟦intersection⟧.
 
-The boolean from `addAll`, `removeAll`, or `retainAll` tells you ⟦whether the receiver changed⟧.
+<!-- sr:jcf-collection-bulk-return -->
 
-<!-- sr:java-collection-typed-array -->
+The `boolean` returned by [`addAll`, `removeAll`, or `retainAll`](#focus) reports ⟦whether the receiver changed⟧.
 
-Convert a `Collection<String> names` to a `String[]` with an array constructor reference:
+<!-- sr:jcf-collection-contains-type -->
+<details>
+<summary>Why does `List<Integer>.contains("x")` [compile without error](#warn), and what does it return?</summary>
+
+[`contains`](#focus) accepts [`Object`](#key) rather than `E`, so the compiler allows any type and the call returns [`false`](#warn).
+
+</details>
+
+<!-- sr:jcf-collection-to-array -->
+
+Convert a [`Collection<String>`](#scope) `names` to a `String[]` without a throwaway array:
 
 ```java
 String[] result = names.toArray(⟦String[]::new⟧);
 ```
 
-<!-- sr:java-collection-oversized-array -->
+<!-- sr:jcf-collection-oversized-array -->
 <details>
 <summary>What does `List.of("a").toArray(buffer)` return and leave in `buffer` if it starts as `{"x", "y", "z"}`?</summary>
 
-It returns the same array, now `{"a", null, "z"}`. The first slot after the copied elements becomes `null`. Subsequent slots keep their old values.
+It returns the [same array](#key), now `{"a", null, "z"}`. The slot right after the copied elements becomes [`null`](#warn); later slots keep their old values.
 
 </details>
 
-<!-- sr:java-collection-remove-if -->
+<!-- sr:jcf-collection-remove-if -->
 
-Remove every empty string from a mutable collection that supports removal:
+Remove every empty string from a [mutable collection](#scope) that supports removal:
 
 ```java
 names.⟦removeIf(String::isEmpty)⟧;
 ```
 
-<!-- sr:java-iterator-remove-current -->
+<!-- sr:jcf-iterator-remove -->
 
-After calling `it.next()`, remove the returned element during traversal with ⟦`it.remove()`⟧, if the iterator supports removal.
+During explicit iterator traversal, after `it.next()`, remove the current element with ⟦`it.remove()`⟧. Calling the collection's own `remove` instead can trigger [`ConcurrentModificationException`](#warn).
 
-<!-- sr:java-copy-on-write-iterator-snapshot -->
+<!-- sr:jcf-arraylist-fail-fast -->
 
-A `CopyOnWriteArrayList` iterator sees the list contents as of ⟦the moment the iterator was created⟧.
+When code [structurally modifies](#warn) an [`ArrayList`](#focus) directly during iteration, its [fail-fast](#key) check throws ⟦`ConcurrentModificationException`⟧ on a [best-effort](#scope) basis.
 
-<!-- sr:java-arraylist-fail-fast-best-effort -->
-
-When code structurally modifies an `ArrayList` directly while traversing it with an iterator, its fail-fast check reports ⟦`ConcurrentModificationException`⟧ on a best-effort basis.
-
-# Lists
-
-<!-- sr:java-list-index-of-missing -->
-
-When an element is absent, both `indexOf` and `lastIndexOf` return ⟦`-1`⟧.
-
-<!-- sr:java-list-sublist-view -->
+<!-- sr:jcf-arraylist-penultimate-remove -->
 <details>
-<summary>What happens to `list` when you call `list.subList(1, 3).clear()` on an `ArrayList`?</summary>
+<summary>Why can an enhanced `for` loop over an [`ArrayList`](#focus) [end silently](#warn) after removing the [second-to-last element](#scope) directly from the list?</summary>
 
-Elements originally at indices `1` and `2` are removed. The half-open range `[1, 3)` is a view backed by the original list.
+The removal shrinks `size` to the iterator's cursor, so `hasNext()` returns [`false`](#warn). The loop never calls `next()`, skipping both the fail-fast check and the shifted last element.
 
 </details>
 
-<!-- sr:java-list-reversed-view -->
+<!-- sr:jcf-snapshot-iterator -->
 
-On Java 21+, to get a live reverse-order view of an `ArrayList` named `list`, call ⟦`list.reversed()`⟧.
+A [snapshot-style](#key) concurrent iterator (e.g. [`CopyOnWriteArrayList`](#focus)) sees the elements as of ⟦when the iterator was created⟧, ignoring [later updates](#warn) during that traversal.
 
-<!-- sr:java-list-natural-sort -->
+# Lists
 
-Sort a mutable list of comparable elements in natural order with `list.sort(⟦Comparator.naturalOrder()⟧)`.
+<!-- sr:jcf-arraylist-vs-linkedlist -->
+<details>
+<summary>Why does [`ArrayList`](#focus) typically outperform [`LinkedList`](#focus) in practice?</summary>
 
-<!-- sr:java-list-iterator-add-position -->
+[`ArrayList`](#focus) stores elements contiguously for [cache locality](#key). [`LinkedList`](#focus) suffers from [pointer chasing](#warn) and CPU cache misses.
 
-`ListIterator.add(e)` inserts the element ⟦immediately before the element a subsequent `next()` would return, or at the end if there is none⟧.
+</details>
 
-<!-- sr:java-list-factory-mutable-copy -->
+<!-- sr:jcf-list-index-of-missing -->
 
-Create a mutable `ArrayList` initialized with `1, 2, 3` using a list factory:
+When an element is [absent](#scope), both [`indexOf` and `lastIndexOf`](#focus) return ⟦`-1`⟧.
+
+<!-- sr:jcf-list-sublist-view -->
+<details>
+<summary>What happens to `list` after `list.subList(1, 3).clear()` on an [`ArrayList`](#focus)?</summary>
+
+Elements originally at indices `1` and `2` are [removed from `list`](#warn). The half-open range `[1, 3)` is a [live view](#key) backed by the original list.
+
+</details>
+
+<!-- sr:jcf-list-sublist-backing-edit -->
+<details>
+<summary>What happens if you use a [`List.subList`](#focus) view after a [direct structural change](#warn) to the backing list?</summary>
+
+Its behavior is [undefined](#warn). Make structural changes through the sublist while relying on that view.
+
+</details>
+
+<!-- sr:jcf-list-reversed-view -->
+
+On [Java 21+](#scope), get a [live reverse-order view](#key) of a `List` named `list`:
+
+```java
+var rev = ⟦list.reversed()⟧;
+```
+
+<!-- sr:jcf-list-natural-sort -->
+
+Sort a [mutable list](#scope) of `Comparable` elements in natural order without passing `null`:
+
+```java
+list.sort(⟦Comparator.naturalOrder()⟧);
+```
+
+<!-- sr:jcf-list-iterator-add -->
+
+[`ListIterator.add(e)`](#focus) inserts the element ⟦immediately before the element `next()` would return⟧ (or at the end if there is none).
+
+<!-- sr:jcf-list-integer-remove -->
+<details>
+<summary>On a [mutable](#scope) `List<Integer>` holding `[10, 20, 30]`, what does `list.remove(1)` do?</summary>
+
+It removes and returns `20` via the [index overload](#warn). To remove [by value](#key), call `list.remove(Integer.valueOf(1))`.
+
+</details>
+
+<!-- sr:jcf-list-mutable-from-of -->
+
+Create a [mutable](#scope) `ArrayList` initialized with `1, 2, 3` from a list factory:
 
 ```java
 var numbers = ⟦new ArrayList<>(List.of(1, 2, 3))⟧;
 ```
 
-<!-- sr:java-arraylist-initial-capacity -->
+<!-- sr:jcf-arraylist-initial-capacity -->
 
-Immediately after `new ArrayList<String>(100)`, the list size is ⟦`0`⟧. The constructor argument sets initial capacity.
+Immediately after `new ArrayList<String>(100)`, the list's [size](#focus) is ⟦`0`⟧; the argument sets only its [initial capacity](#key).
 
 # Sets
 
-<!-- sr:java-set-hashset-order -->
+<!-- sr:jcf-hashset-backing -->
 
-`HashSet` is backed by a ⟦`HashMap`⟧ and its iteration order is ⟦unspecified⟧.
+[`HashSet`](#focus) is backed by a ⟦`HashMap`⟧, enforces [no duplicates](#key), and gives ⟦unspecified⟧ iteration order.
 
-<!-- sr:java-set-sorted-hierarchy -->
+<!-- sr:jcf-sortedset-hierarchy -->
 
-⟦`NavigableSet`⟧ extends ⟦`SortedSet`⟧, and ⟦`TreeSet`⟧ implements both.
+The [sorted set hierarchy](#focus) has three types: ⟦`NavigableSet`⟧ extends ⟦`SortedSet`⟧, and ⟦`TreeSet`⟧ implements both.
 
-<!-- sr:java-sortedset-default-bounds -->
+<!-- sr:jcf-sortedset-precedence -->
 
-The two-argument `SortedSet.subSet(from, to)` includes elements with ⟦`from <= element < to`⟧ under the set's ordering.
+When a [`TreeSet`](#focus) has [both](#scope) `Comparable` elements and an explicit `Comparator`, ordering uses ⟦the explicit `Comparator`⟧.
 
-<!-- sr:java-sortedset-view-out-of-range -->
+<!-- sr:jcf-sortedset-bounds -->
 
-For a mutable natural-order `TreeSet<Integer> s`, `s.headSet(10).add(10)` throws ⟦`IllegalArgumentException`⟧.
+The [two-argument](#scope) [`SortedSet.subSet(from, to)`](#focus) includes elements matching ⟦`from <= element < to`⟧.
 
-<!-- sr:java-navigableset-neighbor-methods -->
+<!-- sr:jcf-sortedset-view-range-error -->
 
-The `NavigableSet` method for each neighbor of `x`:
+For a [natural-order](#scope) `TreeSet<Integer> s`, calling `s.headSet(10).add(10)` throws ⟦`IllegalArgumentException`⟧ because [`headSet(10)`](#focus) enforces its [upper bound](#key).
+
+<!-- sr:jcf-navigableset-neighbors -->
+
+Name the [four](#scope) [`NavigableSet`](#focus) neighbor methods for `x`:
 
 - Greatest `< x`: ⟦`lower(x)`⟧
 - Greatest `<= x`: ⟦`floor(x)`⟧
 - Least `>= x`: ⟦`ceiling(x)`⟧
 - Least `> x`: ⟦`higher(x)`⟧
 
-<!-- sr:java-navigableset-descending-view -->
+<!-- sr:jcf-navigableset-descending-poll -->
 
-Get a live descending-order view of a `NavigableSet` with ⟦`descendingSet()`⟧.
+On a [`NavigableSet`](#focus), get a [live descending view](#key) with ⟦`descendingSet()`⟧, and [remove and return](#key) the least element (`null` if empty) with ⟦`pollFirst()`⟧.
 
-<!-- sr:java-navigableset-poll-first -->
+# Factories and copies
 
-To remove and return the least element of a `TreeSet`, or get `null` if empty, call ⟦`pollFirst()`⟧.
+<!-- sr:jcf-factory-null-duplicate -->
 
-# Factories and views
+In [`List.of` and `Set.of`](#focus), passing [`null`](#warn) throws ⟦`NullPointerException`⟧, and passing [duplicate elements](#warn) to `Set.of` throws ⟦`IllegalArgumentException`⟧.
 
-<!-- sr:java-collection-factory-null -->
-
-Passing a null element to `List.of` or `Set.of` throws ⟦`NullPointerException`⟧.
-
-<!-- sr:java-set-factory-duplicate -->
-
-`Set.of("a", "a")` throws ⟦`IllegalArgumentException`⟧.
-
-<!-- sr:java-list-unmodifiable-view-snapshot -->
+<!-- sr:jcf-copyof-vs-unmodifiable-view -->
 <details>
-<summary>Given a mutable list `xs`, which result reflects later additions to `xs`: `List.copyOf(xs)` or `Collections.unmodifiableList(xs)`?</summary>
+<summary>Given a [mutable list](#scope) `xs`, which reflects [later additions](#scope) to `xs`: `List.copyOf(xs)` or `Collections.unmodifiableList(xs)`?</summary>
 
-`Collections.unmodifiableList(xs)` is a live view. `List.copyOf(xs)` captures the original element references in an unmodifiable list.
+`Collections.unmodifiableList(xs)` is a [live view](#key). `List.copyOf(xs)` returns an [unmodifiable copy](#key) of the element references at call time.
 
 </details>
 
-# Edge cases
-
-<!-- sr:java-arraylist-fail-fast-penultimate -->
+<!-- sr:jcf-copyof-shallow -->
 <details>
-<summary>On OpenJDK 25, why can an enhanced `for` over an `ArrayList` end silently after you remove the second-to-last item directly from the list while visiting it?</summary>
+<summary>If you mutate a `StringBuilder` inside a list [after](#scope) calling [`List.copyOf`](#focus), what does the copy show?</summary>
 
-The removal shrinks the list to the iterator's current cursor. `hasNext()` returns `false`, so the loop never calls `next()`, which checks for concurrent modification. The shifted last item goes unvisited.
+The [updated contents](#warn) of the same `StringBuilder`. `List.copyOf` makes a [shallow copy](#key) of element references.
 
 </details>
 
-<!-- sr:java-list-integer-remove-overload -->
-<details>
-<summary>Given a mutable `List<Integer>` containing `[10, 20, 30]`, what does `list.remove(1)` do?</summary>
+<!-- sr:jcf-set-copyof-duplicates -->
 
-It removes and returns `20` via the index overload. To remove by value, use `list.remove(Integer.valueOf(1))`.
-
-</details>
-
-<!-- sr:java-list-sublist-backing-structural-change -->
-<details>
-<summary>What does the `List.subList` contract say about using the view after a direct structural change to its backing list?</summary>
-
-The view's behavior is undefined. Make structural changes through the sublist while you rely on that view.
-
-</details>
-
-<!-- sr:java-treeset-comparator-equivalence -->
-<details>
-<summary>A `TreeSet<String>` compares strings only by length. After adding `"cat"`, what happens when you add `"dog"`?</summary>
-
-`add("dog")` returns `false`. The comparator returns zero, so the set treats the two strings as the same element.
-
-</details>
-
-<!-- sr:java-list-copy-of-shallow -->
-<details>
-<summary>If you mutate a `StringBuilder` stored in a list after calling `List.copyOf`, what does the copied list show?</summary>
-
-The updated contents of the same builder. The copy captures element references.
-
-</details>
-
-<!-- sr:java-arrays-as-list-write-through -->
-<details>
-<summary>You wrap a `String[]` with `Arrays.asList(array)`. What happens if you call `set(0, "new")` on the resulting list?</summary>
-
-`array[0]` becomes `"new"`. The list is a fixed-size view of the array and supports replacement.
-
-</details>
-
-<!-- sr:java-arrays-as-list-primitive-array -->
-<details>
-<summary>What are the element type and size of `Arrays.asList(new int[]{1, 2, 3})`?</summary>
-
-The element type is `int[]` and the size is `1`. The whole primitive array is a single argument to the generic varargs method.
-
-</details>
-
-<!-- sr:java-set-copy-of-duplicates -->
-
-`Set.copyOf(List.of("a", "a"))` returns ⟦an unmodifiable set containing one `"a"`⟧.
+Unlike [`Set.of`](#warn), `Set.copyOf(List.of("a", "a"))` returns ⟦an unmodifiable set containing one `"a"`⟧.

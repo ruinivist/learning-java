@@ -1,107 +1,93 @@
 # Maps
 
-<!-- sr:java-map-sorted-hierarchy -->
+<!-- sr:jcf-map-sorted-hierarchy -->
 
-⟦`NavigableMap`⟧ extends ⟦`SortedMap`⟧, and ⟦`TreeMap`⟧ implements both, ordering entries by key.
+The [sorted map hierarchy](#focus) mirrors sets: ⟦`NavigableMap`⟧ extends ⟦`SortedMap`⟧, and ⟦`TreeMap`⟧ implements both as a [red–black tree](#key) ordered by key.
 
-<!-- sr:java-map-factory-more-than-ten -->
+<!-- sr:jcf-map-implementations -->
 
-When you have more than ten key–value pairs, use ⟦`Map.ofEntries(Map.entry(k1, v1), ...)`⟧ to build an unmodifiable map.
+Match each of the [three](#scope) common [`Map`](#focus) implementations to its key behavior:
 
-<!-- sr:java-map-put-previous-value -->
+- General-purpose hash table: ⟦`HashMap`⟧
+- Keeps insertion (or access) order: ⟦`LinkedHashMap`⟧
+- Compares keys by reference (`==`): ⟦`IdentityHashMap`⟧
 
-`Map.put(k, v)` returns ⟦the previous value for `k`, or `null` if there was no previous mapping⟧.
+<!-- sr:jcf-map-factory-limit -->
 
-<!-- sr:java-map-backed-views -->
+[`Map.of`](#focus) accepts at most ⟦`10`⟧ key–value pairs; for more, build an [unmodifiable map](#key) with ⟦`Map.ofEntries(Map.entry(k, v), ...)`⟧.
 
-The three live views of a `Map<K,V>` are:
+<!-- sr:jcf-map-put-return -->
+
+[`Map.put(k, v)`](#focus) returns ⟦the previous value for `k`, or `null` if there was no prior mapping⟧.
+
+<!-- sr:jcf-map-backed-views -->
+
+Name the [three](#scope) [live views](#key) of a [`Map<K,V>`](#focus):
 
 - ⟦`keySet()`⟧ → `Set<K>`
 - ⟦`values()`⟧ → `Collection<V>`
 - ⟦`entrySet()`⟧ → `Set<Map.Entry<K,V>>`
 
-<!-- sr:java-map-foreach-biconsumer -->
-
-`Map.forEach` takes a ⟦`BiConsumer`⟧ whose two arguments are ⟦the key and value⟧.
-
-<!-- sr:java-map-enhanced-for-entries -->
+<!-- sr:jcf-map-values-remove -->
 <details>
-<summary>What expression goes after the colon in an enhanced `for` loop over a map's key–value pairs?</summary>
+<summary>On a [mutable](#scope) `HashMap` with one entry whose value equals `v`, what does [`map.values().remove(v)`](#focus) do?</summary>
 
-`map.entrySet()`. The entry set is iterable and each element exposes `getKey()` and `getValue()`.
+It removes the [entire mapping](#warn), including its key. `values()` is a [live view](#key) backed by the map.
 
 </details>
 
-<!-- sr:java-map-conditional-remove -->
+<!-- sr:jcf-map-foreach-not-iterable -->
 
-Remove `k` only if it's currently mapped to `expected` with ⟦`map.remove(k, expected)`⟧.
+A [`Map`](#focus) is [not `Iterable`](#warn). `map.forEach` takes a ⟦`BiConsumer`⟧ of `(key, value)`, and an enhanced `for` loop iterates over ⟦`map.entrySet()`⟧.
 
-<!-- sr:java-map-compute-if-absent -->
+<!-- sr:jcf-map-conditional-remove -->
 
-On a mutable `Map<String, List<String>>`, create a list only when needed, then use it:
+Remove key `k` [only if](#scope) it is currently mapped to `expected`:
+
+```java
+⟦map.remove(k, expected)⟧;
+```
+
+<!-- sr:jcf-map-compute-if-absent -->
+
+On a [mutable](#scope) `Map<String, List<String>>`, create a list [only when missing](#scope), then append `value`:
 
 ```java
 groups.⟦computeIfAbsent(key, k -> new ArrayList<>())⟧.add(value);
 ```
 
-<!-- sr:java-map-merge-count -->
+<!-- sr:jcf-map-merge-count -->
 
-Increment the count for `word` in a mutable `Map<String, Integer>`, using `1` as the initial count:
+Increment `word`'s count in a [mutable](#scope) `Map<String, Integer>`, starting at `1`:
 
 ```java
 counts.merge(word, ⟦1, Integer::sum⟧);
 ```
 
-<!-- sr:java-map-equals-hashcode-contract -->
-<details>
-<summary>If two keys are equal by `equals`, what must be true of their hash codes? Can unequal keys share a hash code?</summary>
+<!-- sr:jcf-map-merge-null-removes -->
 
-Equal keys must have equal hash codes. Unequal keys may share a hash code.
+If the remapping function in [`map.merge(k, v, fn)`](#focus) returns [`null`](#warn), the map ⟦removes the mapping for `k`⟧.
+
+<!-- sr:jcf-map-equals-hashcode -->
+<details>
+<summary>For [`Map`](#focus) keys, if `a.equals(b)` is `true`, what must hold for `hashCode()`? Can [unequal keys](#scope) share a hash code?</summary>
+
+[Equal keys](#scope) must have [equal hash codes](#key). Unequal keys [may collide](#key); `hashCode()` narrows the lookup and `equals()` breaks ties.
 
 </details>
 
-<!-- sr:java-hashmap-mutable-key -->
+<!-- sr:jcf-map-lookup-mutable-key -->
 <details>
-<summary>Why can `HashMap.get(key)` miss an entry after a field used by `key.hashCode()` changes, even with the original key object?</summary>
+<summary>Why can [`HashMap.get(key)`](#focus) [miss an entry](#warn) after mutating a field used by `key.hashCode()`, even with the original key reference?</summary>
 
-Lookup uses the key's current hash. OpenJDK's entry retains the hash computed at insertion as well as the key reference. A changed hash can keep lookup from finding that entry.
+The entry retains the [hash computed at insertion](#key), while lookup hashes the key's [current state](#warn). A changed hash can look in the wrong bucket.
 
 </details>
 
-<!-- sr:java-identityhashmap-key-comparison -->
-
-`IdentityHashMap` checks whether keys are the same object using ⟦`==`⟧.
-
-# Edge cases
-
-<!-- sr:java-map-null-vs-absent -->
+<!-- sr:jcf-map-null-vs-absent -->
 <details>
-<summary>`HashMap.get(k)` returns null. How do you tell whether the map actually contains `k`?</summary>
+<summary>[`HashMap.get(k)`](#focus) returns [`null`](#warn). How do you distinguish an [absent key](#scope) from one [mapped to `null`](#scope), and what does `getOrDefault(k, fallback)` return in the second case?</summary>
 
-Call `containsKey(k)`. `true` means the key is explicitly mapped to `null`.
-
-</details>
-
-<!-- sr:java-map-get-or-default-present-null -->
-
-When `k` is explicitly mapped to `null` in a `HashMap`, `getOrDefault(k, fallback)` returns ⟦`null`⟧.
-
-<!-- sr:java-map-merge-null-result-removes -->
-
-If the remapping function passed to `map.merge(k, v, fn)` returns `null`, the map ⟦removes the mapping for `k`⟧.
-
-<!-- sr:java-linkedhashmap-access-order -->
-<details>
-<summary>Which `LinkedHashMap` constructor option makes a successful `get(k)` move the entry to the most-recently-used end?</summary>
-
-Pass `true` as the third argument, `accessOrder`, in `new LinkedHashMap<>(initialCapacity, loadFactor, true)`.
-
-</details>
-
-<!-- sr:java-map-values-remove -->
-<details>
-<summary>For a mutable `HashMap` with exactly one entry whose value equals `v`, what does `map.values().remove(v)` do?</summary>
-
-It removes that whole mapping, including the key. `values()` is backed by the map.
+Check [`containsKey(k)`](#key) (`true` means explicitly mapped to `null`). In that case, `getOrDefault(k, fallback)` returns [`null`](#warn), not `fallback`.
 
 </details>

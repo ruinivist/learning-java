@@ -1,39 +1,37 @@
 # Queues and deques
 
-<!-- sr:jcf-queue-full-insert -->
+<!-- sr:jcf-queue-api-matrix -->
 
-When a [capacity-restricted](#scope) [`Queue`](#focus) is [full](#scope):
+Fill in the [`Queue`](#focus) [throws vs. special value](#key) method matrix:
 
-- ⟦`offer(e)`⟧ returns `false`.
-- ⟦`add(e)`⟧ throws [`IllegalStateException`](#warn).
+| Operation | Throws exception | Returns `false` / `null` |
+| --- | --- | --- |
+| Insert ([full](#scope) bounded queue) | ⟦`add(e)` (`IllegalStateException`)⟧ | ⟦`offer(e)` (`false`)⟧ |
+| Remove ([empty](#scope)) | ⟦`remove()` (`NoSuchElementException`)⟧ | ⟦`poll()` (`null`)⟧ |
+| Inspect ([empty](#scope), no remove) | ⟦`element()` (`NoSuchElementException`)⟧ | ⟦`peek()` (`null`)⟧ |
 
-<!-- sr:jcf-queue-empty-remove -->
+<!-- sr:jcf-deque-idiomatic-ops -->
 
-When a [`Queue`](#focus) is [empty](#scope) and you want to [remove](#key) the head:
+Complete these [FIFO](#key) and [LIFO](#key) [`Deque`](#focus) operations:
 
-- ⟦`poll()`⟧ returns `null`.
-- ⟦`remove()`⟧ throws [`NoSuchElementException`](#warn).
+```java
+Deque<Integer> d = new ArrayDeque<>();
 
-<!-- sr:jcf-queue-empty-inspect -->
+// FIFO: use explicit Last/First methods, false/null on failure
+d.⟦offerLast⟧(1);
+Integer next = d.⟦pollFirst⟧();
 
-When a [`Queue`](#focus) is [empty](#scope) and you want to [inspect without removing](#key):
-
-- ⟦`peek()`⟧ returns `null`.
-- ⟦`element()`⟧ throws [`NoSuchElementException`](#warn).
-
-<!-- sr:jcf-deque-fifo-ends -->
-
-For a [FIFO](#key) [`Deque`](#focus) using [sentinel-returning](#scope) methods, enqueue at the tail with ⟦`offerLast(e)`⟧ and dequeue from the head with ⟦`pollFirst()`⟧.
-
-<!-- sr:jcf-deque-stack-ends -->
-
-When using a [`Deque`](#focus) as a [LIFO stack](#key), `push(e)` inserts at the ⟦front⟧ and `pop()` removes from the ⟦front⟧.
+// LIFO stack: push inserts at ⟦front⟧, pop removes from ⟦front⟧
+d.push(2);
+Integer top = d.pop();
+```
 
 <!-- sr:jcf-queue-implementations -->
 
-Name the [two](#scope) concrete [`Deque`](#focus) implementations and the [queue-only](#scope) heap implementation:
+Name the [two](#scope) non-concurrent `java.util` [`Deque`](#focus) implementations and the [queue-only](#scope) heap implementation:
 
-- `Deque` implementations: ⟦`ArrayDeque`⟧ and ⟦`LinkedList`⟧
+- Resizable array `Deque`: ⟦`ArrayDeque`⟧
+- Doubly linked list `Deque`: ⟦`LinkedList`⟧
 - Queue-only heap: ⟦`PriorityQueue`⟧
 
 <!-- sr:jcf-priorityqueue-order -->
@@ -54,6 +52,6 @@ Iterating over a [`PriorityQueue`](#focus) gives [no guaranteed priority order](
 <details>
 <summary>Why should you avoid [`java.util.Stack`](#warn) and use [`ArrayDeque`](#focus) instead?</summary>
 
-`Stack` extends [`Vector`](#warn) (legacy) and [synchronizes every operation](#warn) internally, adding lock overhead you don't control.
+`Stack` inherits [`Vector`](#warn)'s synchronization and exposes [unrelated indexed-list operations](#warn), unlike `Deque`.
 
 </details>

@@ -25,7 +25,7 @@ Common modern choices for a resizable list, a stack, and a hash map:
 
 <!-- sr:java-collection-add-false -->
 <details>
-<summary>What does <code>add(e)</code> return when a set already has an equal element?</summary>
+<summary>What does `add(e)` return when a set already has an equal element?</summary>
 
 `false`. The set already contains the element and its contents stay the same.
 
@@ -33,7 +33,7 @@ Common modern choices for a resizable list, a stack, and a hash map:
 
 <!-- sr:java-collection-add-exceptions -->
 <details>
-<summary>Which exception matches each rejected <code>add</code> call: unsupported operation, forbidden null, incompatible type, or invalid element property?</summary>
+<summary>Which exception matches each rejected `add` call: unsupported operation, forbidden null, incompatible type, or invalid element property?</summary>
 
 - Unsupported operation → `UnsupportedOperationException`
 - Forbidden null → `NullPointerException`
@@ -60,7 +60,7 @@ String[] result = names.toArray(⟦String[]::new⟧);
 
 <!-- sr:java-collection-oversized-array -->
 <details>
-<summary>What does <code>List.of("a").toArray(buffer)</code> return and leave in <code>buffer</code> if it starts as <code>{"x", "y", "z"}</code>?</summary>
+<summary>What does `List.of("a").toArray(buffer)` return and leave in `buffer` if it starts as `{"x", "y", "z"}`?</summary>
 
 It returns the same array, now `{"a", null, "z"}`. The first slot after the copied elements becomes `null`. Subsequent slots keep their old values.
 
@@ -94,7 +94,7 @@ When an element is absent, both `indexOf` and `lastIndexOf` return ⟦`-1`⟧.
 
 <!-- sr:java-list-sublist-view -->
 <details>
-<summary>What happens to <code>list</code> when you call <code>list.subList(1, 3).clear()</code> on an <code>ArrayList</code>?</summary>
+<summary>What happens to `list` when you call `list.subList(1, 3).clear()` on an `ArrayList`?</summary>
 
 Elements originally at indices `1` and `2` are removed. The half-open range `[1, 3)` is a view backed by the original list.
 
@@ -171,7 +171,7 @@ Passing a null element to `List.of` or `Set.of` throws ⟦`NullPointerException`
 
 <!-- sr:java-list-unmodifiable-view-snapshot -->
 <details>
-<summary>Given a mutable list <code>xs</code>, which result reflects later additions to <code>xs</code>: <code>List.copyOf(xs)</code> or <code>Collections.unmodifiableList(xs)</code>?</summary>
+<summary>Given a mutable list `xs`, which result reflects later additions to `xs`: `List.copyOf(xs)` or `Collections.unmodifiableList(xs)`?</summary>
 
 `Collections.unmodifiableList(xs)` is a live view. `List.copyOf(xs)` captures the original element references in an unmodifiable list.
 
@@ -181,7 +181,7 @@ Passing a null element to `List.of` or `Set.of` throws ⟦`NullPointerException`
 
 <!-- sr:java-arraylist-fail-fast-penultimate -->
 <details>
-<summary>On OpenJDK 25, why can an enhanced <code>for</code> over an <code>ArrayList</code> end silently after you remove the second-to-last item directly from the list while visiting it?</summary>
+<summary>On OpenJDK 25, why can an enhanced `for` over an `ArrayList` end silently after you remove the second-to-last item directly from the list while visiting it?</summary>
 
 The removal shrinks the list to the iterator's current cursor. `hasNext()` returns `false`, so the loop never calls `next()`, which checks for concurrent modification. The shifted last item goes unvisited.
 
@@ -189,7 +189,7 @@ The removal shrinks the list to the iterator's current cursor. `hasNext()` retur
 
 <!-- sr:java-list-integer-remove-overload -->
 <details>
-<summary>Given a mutable <code>List&lt;Integer&gt;</code> containing <code>[10, 20, 30]</code>, what does <code>list.remove(1)</code> do?</summary>
+<summary>Given a mutable `List<Integer>` containing `[10, 20, 30]`, what does `list.remove(1)` do?</summary>
 
 It removes and returns `20` via the index overload. To remove by value, use `list.remove(Integer.valueOf(1))`.
 
@@ -197,7 +197,7 @@ It removes and returns `20` via the index overload. To remove by value, use `lis
 
 <!-- sr:java-list-sublist-backing-structural-change -->
 <details>
-<summary>What does the <code>List.subList</code> contract say about using the view after a direct structural change to its backing list?</summary>
+<summary>What does the `List.subList` contract say about using the view after a direct structural change to its backing list?</summary>
 
 The view's behavior is undefined. Make structural changes through the sublist while you rely on that view.
 
@@ -205,7 +205,7 @@ The view's behavior is undefined. Make structural changes through the sublist wh
 
 <!-- sr:java-treeset-comparator-equivalence -->
 <details>
-<summary>A <code>TreeSet&lt;String&gt;</code> compares strings only by length. After adding <code>"cat"</code>, what happens when you add <code>"dog"</code>?</summary>
+<summary>A `TreeSet<String>` compares strings only by length. After adding `"cat"`, what happens when you add `"dog"`?</summary>
 
 `add("dog")` returns `false`. The comparator returns zero, so the set treats the two strings as the same element.
 
@@ -213,7 +213,7 @@ The view's behavior is undefined. Make structural changes through the sublist wh
 
 <!-- sr:java-list-copy-of-shallow -->
 <details>
-<summary>If you mutate a <code>StringBuilder</code> stored in a list after calling <code>List.copyOf</code>, what does the copied list show?</summary>
+<summary>If you mutate a `StringBuilder` stored in a list after calling `List.copyOf`, what does the copied list show?</summary>
 
 The updated contents of the same builder. The copy captures element references.
 
@@ -221,7 +221,7 @@ The updated contents of the same builder. The copy captures element references.
 
 <!-- sr:java-arrays-as-list-write-through -->
 <details>
-<summary>You wrap a <code>String[]</code> with <code>Arrays.asList(array)</code>. What happens if you call <code>set(0, "new")</code> on the resulting list?</summary>
+<summary>You wrap a `String[]` with `Arrays.asList(array)`. What happens if you call `set(0, "new")` on the resulting list?</summary>
 
 `array[0]` becomes `"new"`. The list is a fixed-size view of the array and supports replacement.
 
@@ -229,7 +229,7 @@ The updated contents of the same builder. The copy captures element references.
 
 <!-- sr:java-arrays-as-list-primitive-array -->
 <details>
-<summary>What are the element type and size of <code>Arrays.asList(new int[]{1, 2, 3})</code>?</summary>
+<summary>What are the element type and size of `Arrays.asList(new int[]{1, 2, 3})`?</summary>
 
 The element type is `int[]` and the size is `1`. The whole primitive array is a single argument to the generic varargs method.
 

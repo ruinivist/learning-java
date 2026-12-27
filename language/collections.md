@@ -70,6 +70,8 @@ Converting to plain array
   - `(size -> new String[size])`
   - `String[]::new`, `::` is a `method reference operator`, and just return a reference to the contructor `new` of the array.
 
+> **Correction:** Default `Collection.toArray(IntFunction)` calls `generator.apply(0)` and delegates to `toArray(T[])`, so it does not guarantee avoiding a temporary array. Prefer `String[]::new` for readability and type clarity.
+
 Filtering
 
 - collection level -> `removeIf(Predicate)`, PREFER for a collection
@@ -81,6 +83,10 @@ _KNOWLEDGE CHECK_
 
 - ArrayList has a 2nd last element quirk with iterator level remove. It skips the last element.
 - What about concurrent iterators? "Snapshot" like behavior so you see the elements as they were when the iteration started ( won't see any updates till it ends ).
+
+> **Correction:**
+> - **Penultimate-element skip:** caused by **direct `list.remove(...)`** inside an iterator/`for-each` loop, not `it.remove()` (which updates `cursor` and `expectedModCount`).
+> - **Concurrent iterators:** snapshot behavior is specific to implementations like `CopyOnWriteArrayList`. Concurrent iterators in general can be weakly consistent (e.g., `ConcurrentHashMap`).
 
 Iterating over elements
 
@@ -127,6 +133,8 @@ Sorting
 
 - older way was `Collections.sort(null)`, but now sort is part of the `List` interface
   - null will need the elements to be `Comparable`, can also do `Comparator.naturalOrder` to avoid null in code
+
+> **Correction:** The older static helper is `Collections.sort(list)` (not `Collections.sort(null)`). The instance method is `list.sort(null)`.
 
 `ListIterator` extends `Iterator` adding
 

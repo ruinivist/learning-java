@@ -30,6 +30,8 @@ Creation
 Since it's a collection the usual `remove(key)` works as well.
 Same for `size()` and `isEmpty()`.
 
+> **Correction:** `Map` does **not** extend `Collection` (or `Iterable`). It defines its own `remove(Object)`, `size()`, and `isEmpty()`.
+
 Conditional operations
 
 - `getOrDefault`
@@ -74,3 +76,5 @@ what a map does internally to match keys is `storedHash == hash && (storedKey ==
 - a map internally will not store your key object reference. Rather only it's hashcode ( hence you need a good one )
   - this is also why is you use mutable keys it's possible to [lose the value of that key](https://dev.java/learn/api/collections-and-streams/collections-framework/choosing-keys/)
   - so just use immutable keys and if you really need mutable ones as a type, don't mutate them.
+
+> **Correction:** `HashMap.Node` stores **both** the cached `hash` and the `key` reference (needed for `==`/`equals` checks and `keySet()`). Mutable keys break lookup because the stored hash stays at its insertion-time value while lookup re-hashes the mutated key.
